@@ -260,6 +260,23 @@ check(
 );
 
 /*
+ * **A canvas app hands an unset whole number over as `0`, never `null`** — the
+ * formula Studio writes for it, and `Blank()` arrives the same way. The clamp
+ * to one row then drew a list one item long.
+ */
+for (const unset of [0, -1]) {
+    const zeroPage = bind({ host: 'canvas', inputs: { pageSize: unset } });
+    const items = (view) => view.all('.CompactList-item').length;
+
+    check(
+        `a page size of ${unset} is unset, as a canvas app hands it over: nothing asked for, the host's page drawn`,
+        zeroPage.calls().filter((call) => call.startsWith('setPageSize')).length === 0
+            && items(zeroPage) === items(untouched) && items(zeroPage) > 1,
+        `${items(zeroPage)} items against ${items(untouched)} unset, calls: ${calls(zeroPage)}`,
+    );
+}
+
+/*
  * **Repaginating resets the page, and applying the first size does not.**
  *
  * A page size that changes *after* one has been applied recuts the result set,
